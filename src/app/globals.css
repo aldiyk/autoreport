@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-canvas: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-sunken: #eef0f4;
+  --color-ink: #181c25;
+  --color-muted: #555e6e;
+  --color-faint: #6b7485;
+  --color-line: #e2e5eb;
+  --color-line-strong: #c9ced8;
+
+  --color-accent: #2250c8;
+  --color-accent-hover: #1b40a3;
+  --color-accent-soft: #edf2fd;
+
+  --color-ok: #11704a;
+  --color-ok-soft: #e5f4ec;
+  --color-ok-dot: #1f9d66;
+  --color-warn: #855000;
+  --color-warn-soft: #fcf0d4;
+  --color-warn-dot: #e6a00c;
+  --color-bad: #b1251d;
+  --color-bad-soft: #fbe9e7;
+  --color-bad-dot: #d9372d;
+  --color-idle-dot: #c6ccd6;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-canvas font-sans text-[14px] leading-normal text-ink antialiased;
+    font-feature-settings: "cv11";
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  button:not(:disabled), [role="button"]:not(:disabled), summary, select { cursor: pointer; }
+}
+
+@layer components {
+  .control {
+    @apply block h-10 w-full rounded-md border border-line-strong bg-surface px-3 text-[16px] text-ink placeholder:text-faint sm:h-9 sm:text-[14px];
+    transition: border-color 0.15s;
+  }
+  .control:focus { @apply border-accent outline-2 outline-offset-0 outline-accent/25; }
+  .control[aria-invalid="true"] { @apply border-bad-dot; }
+  textarea.control { @apply h-auto py-2 leading-relaxed sm:h-auto; }
+  .num { font-variant-numeric: tabular-nums; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { 50% { opacity: 0.55; } }
+.animate-rise { animation: rise 0.18s ease-out; }
+.skeleton { animation: shimmer 1.4s ease-in-out infinite; @apply rounded-md bg-sunken; }
+
+dialog::backdrop { background: rgb(15 18 25 / 0.4); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

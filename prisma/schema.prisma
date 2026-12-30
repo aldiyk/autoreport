@@ -1,0 +1,359 @@
+// Все бизнес-сущности содержат organizationId. Составные внешние ключи
+// (id + organizationId) не дают связать записи разных организаций даже при ошибке в коде.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  MASTER
+}
+
+enum InspectionStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum ItemStatus {
+  NOT_CHECKED
+  OK
+  ATTENTION
+  REPAIR
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum SystemCategory {
+  ENGINE
+  TRANSMISSION
+  BRAKES
+  SUSPENSION
+  STEERING
+  ELECTRICS
+  COOLING
+  BODY
+  WHEELS
+}
+
+enum Decision {
+  APPROVED
+  DECLINED
+  POSTPONED
+}
+
+enum AttachmentKind {
+  DEFECT_PHOTO
+  LOGO
+}
+
+enum ActorType {
+  USER
+  CLIENT
+  SYSTEM
+}
+
+model Organization {
+  id               String   @id @default(cuid())
+  name             String
+  address          String?
+  phone            String?
+  email            String?
+  whatsapp         String?
+  website          String?
+  workingHours     String?
+  reportNote       String?
+  showPrices       Boolean  @default(true)
+  showMasterName   Boolean  @default(true)
+  showCheckedItems Boolean  @default(true)
+  showVin          Boolean  @default(false)
+  isDemo           Boolean  @default(false)
+  inspectionSeq    Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  memberships     Membership[]
+  customers       Customer[]
+  vehicles        Vehicle[]
+  inspections     Inspection[]
+  inspectionItems InspectionItem[]
+  defects         Defect[]
+  recommendations Recommendation[]
+  approvals       Approval[]
+  workOrders      WorkOrder[]
+  workOrderItems  WorkOrderItem[]
+  attachments     Attachment[]
+  auditLogs       AuditLog[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  memberships Membership[]
+}
+
+model Membership {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String
+  role           Role     @default(MASTER)
+  position       String?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions     Session[]
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+}
+
+/// Серверная сессия. id — SHA-256 от токена из cookie, сам токен в базе не хранится.
+model Session {
+  id             String   @id
+  organizationId String
+  userId         String
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+
+  membership Membership @relation(fields: [organizationId, userId], references: [organizationId, userId], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model Customer {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  phone          String
+  email          String?
+  note           String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  vehicles     Vehicle[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, name])
+}
+
+model Vehicle {
+  id             String    @id @default(cuid())
+  organizationId String
+  customerId     String
+  make           String
+  model          String
+  year           Int
+  plate          String
+  vin            String?
+  mileage        Int
+  lastVisitAt    DateTime? @db.Date
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  customer     Customer     @relation(fields: [customerId, organizationId], references: [id, organizationId])
+  inspections  Inspection[]
+  workOrders   WorkOrder[]
+
+  @@unique([id, organizationId])
+  @@unique([organizationId, plate])
+  @@unique([organizationId, vin])
+  @@index([customerId])
+}
+
+model Inspection {
+  id             String           @id @default(cuid())
+  organizationId String
+  vehicleId      String
+  number         Int
+  status         InspectionStatus @default(DRAFT)
+  date           DateTime         @db.Date
+  mileage        Int
+  masterName     String
+  comment        String?
+  /// Случайный 256-битный токен клиентской ссылки. Есть только у опубликованных отчётов.
+  publicToken    String?          @unique
+  publishedAt    DateTime?
+  viewedAt       DateTime?
+  createdById    String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  vehicle         Vehicle          @relation(fields: [vehicleId, organizationId], references: [id, organizationId])
+  items           InspectionItem[]
+  defects         Defect[]
+  recommendations Recommendation[]
+
+  @@unique([id, organizationId])
+  @@unique([organizationId, number])
+  @@index([organizationId, status, date])
+  @@index([vehicleId])
+}
+
+model InspectionItem {
+  id             String         @id @default(cuid())
+  organizationId String
+  inspectionId   String
+  category       SystemCategory
+  key            String
+  name           String
+  status         ItemStatus     @default(NOT_CHECKED)
+  position       Int
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  inspection   Inspection   @relation(fields: [inspectionId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@unique([inspectionId, key])
+}
+
+model Defect {
+  id             String         @id @default(cuid())
+  organizationId String
+  inspectionId   String
+  category       SystemCategory
+  title          String
+  description    String?
+  severity       Severity
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  inspection     Inspection      @relation(fields: [inspectionId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  recommendation Recommendation?
+  attachments    Attachment[]
+
+  @@unique([id, organizationId])
+  @@index([inspectionId])
+}
+
+model Recommendation {
+  id             String    @id @default(cuid())
+  organizationId String
+  inspectionId   String
+  defectId       String
+  text           String
+  /// Тенге, целое число.
+  estimatedCost  Int?
+  /// null — клиент ещё не принял решение. Согласие не означает, что работа выполнена.
+  decision       Decision?
+  decidedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  inspection   Inspection     @relation(fields: [inspectionId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  defect       Defect         @relation(fields: [defectId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  approvals    Approval[]
+  workItem     WorkOrderItem?
+
+  @@unique([id, organizationId])
+  @@unique([defectId, organizationId])
+  @@index([inspectionId])
+  @@index([organizationId, decision])
+}
+
+/// Журнал решений клиента. Хранит, на что именно он согласился в момент решения.
+model Approval {
+  id               String   @id @default(cuid())
+  organizationId   String
+  recommendationId String
+  decision         Decision
+  textSnapshot     String
+  costSnapshot     Int?
+  userAgent        String?
+  createdAt        DateTime @default(now())
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  recommendation Recommendation @relation(fields: [recommendationId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([recommendationId])
+}
+
+/// Факт выполненного ремонта (один визит).
+model WorkOrder {
+  id             String   @id @default(cuid())
+  organizationId String
+  vehicleId      String
+  performedAt    DateTime @db.Date
+  mileage        Int
+  comment        String?
+  createdById    String?
+  createdAt      DateTime @default(now())
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  vehicle      Vehicle         @relation(fields: [vehicleId, organizationId], references: [id, organizationId])
+  items        WorkOrderItem[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, performedAt])
+  @@index([vehicleId])
+}
+
+model WorkOrderItem {
+  id               String  @id @default(cuid())
+  organizationId   String
+  workOrderId      String
+  recommendationId String?
+  title            String
+  parts            String?
+  cost             Int?
+  position         Int
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workOrder      WorkOrder       @relation(fields: [workOrderId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  recommendation Recommendation? @relation(fields: [recommendationId, organizationId], references: [id, organizationId], onDelete: NoAction)
+
+  @@unique([recommendationId, organizationId])
+  @@index([workOrderId])
+}
+
+model Attachment {
+  id             String         @id @default(cuid())
+  organizationId String
+  kind           AttachmentKind
+  defectId       String?
+  storageKey     String         @unique
+  mimeType       String
+  size           Int
+  width          Int?
+  height         Int?
+  createdAt      DateTime       @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  defect       Defect?      @relation(fields: [defectId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([defectId])
+  @@index([organizationId, kind])
+}
+
+model AuditLog {
+  id             String    @id @default(cuid())
+  organizationId String
+  actorType      ActorType
+  userId         String?
+  action         String
+  entityType     String
+  entityId       String
+  summary        String
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+}
