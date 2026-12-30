@@ -73,6 +73,37 @@ describe("основной сценарий", () => {
     expect((await publicReport.getPublicReport(token))!.defects[0]!.recommendation.performedAt).toBeInstanceOf(Date);
   });
 
+  it("после подтверждённой работы система исправна, а запись осмотра не меняется", async () => {
+    const run = async (restored: string) => {
+      const ctx = await makeOrg();
+      const { vehicle, inspection } = await makeDraft(ctx, "444DDD02");
+      const pads = (await inspections.getInspection(ctx, inspection.id)).items.find((i) => i.key === "brakes.pads_front")!;
+      await inspections.setItemStatus(ctx, inspection.id, pads.id, "REPAIR");
+      await inspections.saveDefect(ctx, inspection.id, null, defect());
+      const token = await inspections.publishInspection(ctx, inspection.id);
+      const [rec] = await workorders.openRecommendations(ctx, vehicle.id);
+      await workorders.createWorkOrder(ctx, vehicle.id, workOrderSchema.parse({
+        performedAt: "2026-05-12", mileage: "101200", confirmUnapproved: "on",
+        items: [{ recommendationId: rec!.id, title: "Замена колодок", restoredSystem: restored }],
+      }));
+      const report = (await publicReport.getPublicReport(token))!;
+      const saved = await db.inspectionItem.findUniqueOrThrow({ where: { id: pads.id } });
+      expect(saved.status).toBe("REPAIR");
+      return { report, brakes: report.systems.find((s) => s.category === "BRAKES")! };
+    };
+
+    const done = await run("on");
+    expect(done.brakes).toMatchObject({ status: "OK", fixed: true, fixedAt: new Date("2026-05-12T00:00:00Z") });
+    expect(done.report.verdict).toEqual({ level: "ok", title: "Неисправности устранены" });
+    expect(done.report.foundVerdict).toBe("Требуется ремонт");
+    expect(done.report.defects[0]!.fixed).toBe(true);
+
+    const notRestored = await run("");
+    expect(notRestored.brakes).toMatchObject({ status: "REPAIR", fixed: false });
+    expect(notRestored.report.verdict.level).toBe("repair");
+    expect(notRestored.report.foundVerdict).toBeNull();
+  });
+
   it("работу без согласия клиента можно отметить только с подтверждением, решение при этом не меняется", async () => {
     const ctx = await makeOrg();
     const { vehicle, inspection } = await makeDraft(ctx, "222BBB02");

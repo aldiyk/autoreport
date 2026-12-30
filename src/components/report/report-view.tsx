@@ -4,7 +4,7 @@ import { formatDate, formatDateLong, formatDateTime, formatMileage, formatMoney,
 import { CATEGORY_LABELS, ITEM_STATUS_LABELS } from "@/lib/labels";
 import { systemsBreakdown, type ReportData, type VerdictLevel } from "@/lib/report";
 import { Plate } from "../plate";
-import { ItemStatusBadge, SeverityBadge } from "../status";
+import { FixedBadge, ItemStatusBadge, SeverityBadge } from "../status";
 import { STATUS_DOT } from "../system-strip";
 import { buttonClass, cn } from "../ui/styles";
 import { DecisionButtons } from "./decision-buttons";
@@ -73,6 +73,7 @@ export function ReportView({ report, token }: { report: ReportData; token?: stri
             <div>
               <h2 className="text-[19px] leading-snug font-semibold">{verdict.title}</h2>
               <p className="text-[13px]">{systemsBreakdown(systems)}</p>
+              {report.foundVerdict && <p className="mt-1 text-[13px]">При осмотре {formatDate(inspection.date)}: {report.foundVerdict.toLowerCase()}</p>}
             </div>
           </div>
 
@@ -102,7 +103,7 @@ export function ReportView({ report, token }: { report: ReportData; token?: stri
                   <article key={d.id} id={`rec-${r.id}`} className="scroll-mt-3 overflow-hidden rounded-xl border border-line bg-surface">
                     <div className="px-4 pt-3.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <SeverityBadge severity={d.severity} />
+                        {d.fixed ? <FixedBadge /> : <SeverityBadge severity={d.severity} />}
                         <span className="text-[13px] text-faint">{CATEGORY_LABELS[d.category]}</span>
                       </div>
                       <h3 className="mt-1.5 text-[18px] leading-snug font-semibold">{d.title}</h3>
@@ -141,7 +142,7 @@ export function ReportView({ report, token }: { report: ReportData; token?: stri
                     <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", STATUS_DOT[s.status])} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">{CATEGORY_LABELS[s.category]}</span>
-                      <span className="num block text-[12px] text-faint">{ITEM_STATUS_LABELS[s.status]}, проверено {s.checked} из {s.total}</span>
+                      <span className="num block text-[12px] text-faint">{ITEM_STATUS_LABELS[s.status]}{s.fixedAt && `, устранено ${formatDate(s.fixedAt)}`}, проверено {s.checked} из {s.total}</span>
                     </span>
                     <ChevronDown className="size-4 text-faint transition-transform group-open:rotate-180" aria-hidden />
                   </summary>
@@ -149,7 +150,7 @@ export function ReportView({ report, token }: { report: ReportData; token?: stri
                     {s.items.map((item) => (
                       <li key={item.name} className="flex items-center justify-between gap-3 py-2 text-[14px]">
                         <span>{item.name}</span>
-                        <ItemStatusBadge status={item.status} />
+                        {item.fixed ? <FixedBadge /> : <ItemStatusBadge status={item.status} />}
                       </li>
                     ))}
                   </ul>

@@ -12,7 +12,7 @@ import { SystemStrip } from "@/components/system-strip";
 import { Card, CardTitle, Detail, LinkButton, PageHeader } from "@/components/ui";
 import { formatDate, formatDateTime, formatMileage, formatMoney, formatPhone, formatPlate } from "@/lib/format";
 import { DECISION_LABELS, SEVERITY_RANK } from "@/lib/labels";
-import { summarizeSystems, verdict } from "@/lib/report";
+import { currentState } from "@/lib/report";
 import { requireSession } from "@/server/auth/session";
 import { found } from "@/server/found";
 import { publicReportUrl } from "@/server/public-url";
@@ -39,7 +39,7 @@ export default async function InspectionPage({ params, searchParams }: { params:
   const sum = (list: typeof recommendations) => list.reduce((s, r) => s + (r.estimatedCost ?? 0), 0);
   const approved = recommendations.filter((r) => r.decision === "APPROVED");
   const changeable = recommendations.every((r) => !r.approvals.length && !r.workItem);
-  const result = verdict(inspection.items, inspection.defects);
+  const state = currentState(inspection.items, inspection.defects);
 
   return (
     <>
@@ -114,8 +114,9 @@ export default async function InspectionPage({ params, searchParams }: { params:
           <Card>
             <CardTitle>Диагностика</CardTitle>
             <div className="px-4 pt-3 sm:px-5">
-              <div className="font-medium">{result.title}</div>
-              <SystemStrip systems={summarizeSystems(inspection.items)} className="mt-2" />
+              <div className="font-medium">{state.verdict.title}</div>
+              <SystemStrip systems={state.systems} className="mt-2" />
+              {state.found && <p className="num mt-2 text-[12px] text-faint">При осмотре: {state.found.toLowerCase()}</p>}
             </div>
             <dl className="mt-2 divide-y divide-line px-4 pb-1 sm:px-5">
               <Detail label="Дата"><span className="num">{formatDate(inspection.date)}</span></Detail>

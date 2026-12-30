@@ -6,7 +6,7 @@ import { DecisionBadge, DoneBadge, InspectionBadge, SeverityBadge } from "@/comp
 import { SystemStrip } from "@/components/system-strip";
 import { Card, CardTitle, Detail, EmptyState, LinkButton, PageHeader, buttonClass, cn } from "@/components/ui";
 import { countOf, formatDate, formatDateTime, formatMileage, formatMoney, formatPhone, formatPlate } from "@/lib/format";
-import { summarizeSystems, verdict } from "@/lib/report";
+import { currentState } from "@/lib/report";
 import { requireSession } from "@/server/auth/session";
 import { found } from "@/server/found";
 import { getVehicleCard } from "@/server/services/vehicles";
@@ -90,7 +90,7 @@ function InspectionRows({ inspections, recommendations }: { inspections: CardDat
               <span className="block font-medium">№{i.number} от {formatDate(i.date)}</span>
               <span className="block text-[12px] text-faint">{formatMileage(i.mileage)}, мастер {i.masterName}</span>
             </span>
-            <SystemStrip systems={summarizeSystems(i.items)} className="order-last max-w-48 sm:order-none sm:ml-auto" />
+            <SystemStrip systems={currentState(i.items, i.defects).systems} className="order-last max-w-48 sm:order-none sm:ml-auto" />
             <span className="ml-auto sm:ml-0">
               <InspectionBadge status={i.status} recommendations={recommendations.filter((r) => r.inspection.id === i.id)} />
             </span>
@@ -101,12 +101,17 @@ function InspectionRows({ inspections, recommendations }: { inspections: CardDat
   );
 }
 
+/** В хронологии сохраняется то, что нашли в тот день, и отдельно — что стало после работ. */
+function inspectionText({ found, verdict }: ReturnType<typeof currentState>) {
+  return found ? `${found}. Сейчас: ${verdict.title.toLowerCase()}` : verdict.title;
+}
+
 function Visits({ inspections, workOrders }: Pick<CardData, "inspections" | "workOrders">) {
   const visits = [
     ...inspections.map((i) => ({
       id: i.id, at: i.date, mileage: i.mileage, href: `/inspections/${i.id}`, icon: ClipboardCheck,
       title: `Диагностика №${i.number}${i.status === "DRAFT" ? " (черновик)" : ""}`,
-      text: verdict(i.items, i.defects).title,
+      text: inspectionText(currentState(i.items, i.defects)),
     })),
     ...workOrders.map((w) => ({
       id: w.id, at: w.performedAt, mileage: w.mileage, href: null, icon: Wrench,
@@ -140,6 +145,7 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
   const open = recommendations.filter((r) => !r.workItem);
   const approved = recommendations.filter((r) => r.decision === "APPROVED");
   const last = inspections[0];
+  const lastState = last && currentState(last.items, last.defects);
   const requested = (await searchParams).tab;
   const tab: Tab = requested && requested in TABS ? (requested as Tab) : "recommended";
   const counts: Record<Tab, number> = {
@@ -194,8 +200,8 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
             {last ? (
               <div className="px-4 py-3 sm:px-5">
                 <div className="num font-medium">№{last.number} от {formatDate(last.date)}</div>
-                <div className="text-muted">{verdict(last.items, last.defects).title}. Мастер {last.masterName}.</div>
-                <SystemStrip systems={summarizeSystems(last.items)} className="mt-3" />
+                <div className="text-muted">{lastState!.verdict.title}. Мастер {last.masterName}.</div>
+                <SystemStrip systems={lastState!.systems} className="mt-3" />
               </div>
             ) : <p className="px-4 py-3 text-muted sm:px-5">Диагностик ещё не было.</p>}
           </Card>

@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { normalizePhone, normalizePlate, normalizeVin } from "@/lib/normalize";
-import { systemsBreakdown, verdict } from "@/lib/report";
+import { currentState, systemsBreakdown, verdict } from "@/lib/report";
 import { defectSchema, vehicleSchema } from "@/lib/validation";
 import { hashPassword, verifyPassword } from "@/server/auth/password";
 import { isDemoLoginEnabled } from "@/server/env";
@@ -51,6 +51,31 @@ describe("итог отчёта", () => {
   it("считает системы по состояниям", () => {
     expect(systemsBreakdown([{ status: "REPAIR" }, { status: "OK" }, { status: "OK" }, { status: "NOT_CHECKED" }]))
       .toBe("Из 4 систем: 1 требует ремонта, 2 в порядке, без проверки: 1");
+  });
+});
+
+describe("состояние после ремонта", () => {
+  const items = [
+    { category: "BRAKES", status: "REPAIR" },
+    { category: "ENGINE", status: "ATTENTION" },
+  ] as const;
+  const defect = (category: "BRAKES" | "ENGINE", restoredSystem: boolean | null) => ({
+    category, severity: "HIGH" as const,
+    recommendation: { workItem: restoredSystem === null ? null : { restoredSystem } },
+  });
+  const status = (state: ReturnType<typeof currentState>, category: string) => state.systems.find((s) => s.category === category)!.status;
+
+  it("система остаётся проблемной, пока устранены не все её неисправности", () => {
+    const state = currentState([...items], [defect("BRAKES", true), defect("BRAKES", null)]);
+    expect(status(state, "BRAKES")).toBe("REPAIR");
+    expect(state.verdict.title).toBe("Требуется ремонт");
+  });
+
+  it("не закрывает замечания в системах, где работ не было", () => {
+    const state = currentState([...items], [defect("BRAKES", true)]);
+    expect(status(state, "BRAKES")).toBe("OK");
+    expect(status(state, "ENGINE")).toBe("ATTENTION");
+    expect(state.verdict.title).toBe("Требует внимания");
   });
 });
 

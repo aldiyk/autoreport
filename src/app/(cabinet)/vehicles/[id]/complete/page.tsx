@@ -3,6 +3,7 @@ import { Plate } from "@/components/plate";
 import { PageHeader } from "@/components/ui";
 import { WorkOrderForm } from "@/components/work-order-form";
 import { formatDate, todayISO } from "@/lib/format";
+import { CATEGORY_LABELS } from "@/lib/labels";
 import { requireSession } from "@/server/auth/session";
 import { found } from "@/server/found";
 import { getVehicle } from "@/server/services/vehicles";
@@ -29,6 +30,8 @@ export default async function CompleteWorkPage({ params }: { params: Promise<{ i
         recommendations={recommendations.map((r) => ({
           id: r.id, title: r.defect.title, text: r.text, cost: r.estimatedCost, decision: r.decision,
           report: `Отчёт №${r.inspection.number} от ${formatDate(r.inspection.date)}`,
+          system: CATEGORY_LABELS[r.defect.category],
+          flagged: r.inspection.items.filter((i) => i.category === r.defect.category).map((i) => i.name),
         }))}
         preselected={recommendations.filter((r) => r.decision === "APPROVED").map((r) => r.id)}
       />

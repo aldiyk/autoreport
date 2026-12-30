@@ -150,7 +150,8 @@ test("полный сценарий: от клиента до выполненн
 
   await test.step("11. Отметить ремонт выполненным", async () => {
     await page.getByRole("link", { name: "Отметить выполненные работы" }).click();
-    await expect(page.getByRole("checkbox", { name: /Передние колодки/ })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: /Передние колодки/ }).first()).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: /После работы всё исправно: Тормозная система/ })).toBeChecked();
     await page.getByLabel("Установленные детали").fill("Колодки передние, комплект");
     await page.getByLabel("Итоговый пробег, км").fill("91620");
     await page.getByLabel("Комментарий").fill("Диски в допуске.");
@@ -169,6 +170,19 @@ test("полный сценарий: от клиента до выполненн
     await expect(client.getByText(/Работа выполнена/)).toBeVisible();
     await page.goto(vehicleUrl);
     await expect(page.getByText(/Ещё не выполнено/)).toHaveCount(0);
+  });
+
+  await test.step("Диагностика обновилась у мастера и у клиента", async () => {
+    await expect(page.getByText("Неисправности устранены.").first()).toBeVisible();
+    await page.getByRole("link", { name: "Открыть", exact: true }).click();
+    await expect(page.getByText("Неисправности устранены")).toBeVisible();
+    await expect(page.getByText("При осмотре: требуется ремонт")).toBeVisible();
+    await expect(page.getByRole("img", { name: /Тормозная система: исправно/ })).toBeVisible();
+    await shot(page, "report-after-work");
+    await expect(client.getByRole("heading", { name: "Неисправности устранены" })).toBeVisible();
+    await expect(client.getByRole("list", { name: "Состояние систем" }).getByText(": Исправно").first()).toBeAttached();
+    await expect(client.getByText("Требуется ремонт", { exact: true })).toHaveCount(0);
+    await shot(client, "client-after-work");
   });
 
   await clientContext.close();

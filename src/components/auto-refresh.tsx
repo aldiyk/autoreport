@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-/** Решения клиента появляются у мастера без перезагрузки страницы. */
+/** Без перезагрузки: мастер видит решения клиента, клиент — выполненные работы. */
 export function AutoRefresh({ seconds = 20 }: { seconds?: number }) {
   const router = useRouter();
   useEffect(() => {

@@ -8,7 +8,10 @@ import { DecisionBadge } from "./status";
 import { ActionForm, CheckboxField, SubmitButton, TextareaField, TextField } from "./ui/form";
 import { buttonClass, cn } from "./ui/styles";
 
-export type OpenRecommendation = { id: string; title: string; text: string; cost: number | null; decision: Decision | null; report: string };
+export type OpenRecommendation = {
+  id: string; title: string; text: string; cost: number | null; decision: Decision | null; report: string;
+  system: string; flagged: string[];
+};
 
 export function WorkOrderForm({
   vehicleId, today, mileage, recommendations, preselected,
@@ -53,12 +56,16 @@ export function WorkOrderForm({
                     </span>
                   </label>
                   {on && (
-                    <div className="mt-3 grid gap-3 pl-7.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_140px]">
+                    <div className="mt-3 grid gap-3 pl-7.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_180px]">
                       <input type="hidden" name="row" value={r.id} />
                       <input type="hidden" name={`rec:${r.id}`} value={r.id} />
                       <TextField name={`title:${r.id}`} label="Выполненная работа" defaultValue={r.text.slice(0, 160)} />
                       <TextField name={`parts:${r.id}`} label="Установленные детали" optional />
                       <TextField name={`cost:${r.id}`} label="Сумма, ₸" optional inputMode="numeric" defaultValue={r.cost ?? ""} />
+                      <div className="col-span-full">
+                        <CheckboxField name={`ok:${r.id}`} defaultChecked label={`После работы всё исправно: ${r.system}`}
+                          hint={`${r.flagged.length ? `При осмотре отмечено: ${r.flagged.join(", ")}. ` : ""}Снимите отметку, если что-то ещё требует внимания.`} />
+                      </div>
                     </div>
                   )}
                 </li>
@@ -72,7 +79,7 @@ export function WorkOrderForm({
         <h2 className="border-b border-line px-4 py-3 font-semibold sm:px-5">Другие работы</h2>
         <div className="grid gap-4 px-4 py-4 sm:px-5">
           {extra.map((key) => (
-            <div key={key} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_140px_36px] sm:items-end">
+            <div key={key} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_180px_36px] sm:items-end">
               <input type="hidden" name="row" value={`x${key}`} />
               <TextField name={`title:x${key}`} label="Выполненная работа" placeholder="Замена масла" />
               <TextField name={`parts:x${key}`} label="Установленные детали" optional />

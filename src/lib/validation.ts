@@ -95,6 +95,7 @@ export const workOrderSchema = z.object({
         title: required("Укажите название работы", 160),
         parts: optional(500),
         cost: optionalInteger(100_000_000),
+        restoredSystem: checkbox,
       }),
     )
     .min(1, "Отметьте хотя бы одну выполненную работу")

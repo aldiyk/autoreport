@@ -17,7 +17,15 @@ export const openRecommendations = (ctx: Ctx, vehicleId: string) =>
   db.recommendation.findMany({
     where: { organizationId: ctx.orgId, workItem: null, inspection: { vehicleId, status: "PUBLISHED" } },
     orderBy: [{ inspection: { date: "desc" } }, { createdAt: "asc" }],
-    include: { defect: { select: { title: true, severity: true } }, inspection: { select: { id: true, number: true, date: true } } },
+    include: {
+      defect: { select: { title: true, severity: true, category: true } },
+      inspection: {
+        select: {
+          id: true, number: true, date: true,
+          items: { where: { status: { in: ["ATTENTION", "REPAIR"] } }, orderBy: { position: "asc" }, select: { category: true, name: true } },
+        },
+      },
+    },
   });
 
 export async function createWorkOrder(ctx: Ctx, vehicleId: string, input: WorkOrderInput) {

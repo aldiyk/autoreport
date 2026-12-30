@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatDate, formatMoney } from "@/lib/format";
-import { summarizeSystems } from "@/lib/report";
+import { currentState } from "@/lib/report";
 import type { InspectionListRow } from "@/server/services/inspections";
 import { Plate } from "./plate";
 import { InspectionBadge } from "./status";
@@ -36,7 +36,7 @@ export function InspectionList({ rows }: { rows: InspectionListRow[] }) {
                   <span className="num text-[12px] text-faint @4xl:hidden">, {formatDate(row.date)}</span>
                 </span>
                 <span className="num hidden text-muted @4xl:block">{formatDate(row.date)}</span>
-                <SystemStrip systems={summarizeSystems(row.items)} className="w-28 self-center justify-self-end @4xl:w-full @4xl:max-w-52 @4xl:justify-self-start" />
+                <SystemStrip systems={currentState(row.items, row.defects).systems} className="w-28 self-center justify-self-end @4xl:w-full @4xl:max-w-52 @4xl:justify-self-start" />
               </Link>
             </li>
           );

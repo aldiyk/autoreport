@@ -110,7 +110,7 @@ export async function getVehicleCard(ctx: Ctx, id: string) {
       orderBy: [{ date: "desc" }, { number: "desc" }],
       include: {
         items: { select: { category: true, status: true } },
-        defects: { select: { severity: true } },
+        defects: { select: { category: true, severity: true, recommendation: { select: { workItem: { select: { restoredSystem: true } } } } } },
       },
     }),
     db.recommendation.findMany({

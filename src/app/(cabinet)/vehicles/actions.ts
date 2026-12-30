@@ -44,7 +44,7 @@ export async function completeWork(vehicleId: string, _: FormState, data: FormDa
     try {
       input = parseInput(workOrderSchema, {
         ...formObject(data),
-        items: rows.map((r) => ({ recommendationId: value(`rec:${r}`), title: value(`title:${r}`), parts: value(`parts:${r}`), cost: value(`cost:${r}`) })),
+        items: rows.map((r) => ({ recommendationId: value(`rec:${r}`), title: value(`title:${r}`), parts: value(`parts:${r}`), cost: value(`cost:${r}`), restoredSystem: value(`ok:${r}`) })),
       });
     } catch (error) {
       if (!(error instanceof AppError) || !error.fields) throw error;

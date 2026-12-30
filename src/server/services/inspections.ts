@@ -68,6 +68,7 @@ export const listInclude = {
   vehicle: { select: { id: true, make: true, model: true, plate: true, customer: { select: { name: true } } } },
   recommendations: { select: { decision: true, estimatedCost: true, workItem: { select: { id: true } } } },
   items: { select: { category: true, status: true } },
+  defects: { select: { category: true, severity: true, recommendation: { select: { workItem: { select: { restoredSystem: true } } } } } },
 } satisfies Prisma.InspectionInclude;
 export type InspectionListRow = Prisma.InspectionGetPayload<{ include: typeof listInclude }>;
 

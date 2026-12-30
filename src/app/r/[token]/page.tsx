@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { ReportView } from "@/components/report/report-view";
 import { getPublicReport } from "@/server/services/public-report";
 import { ViewBeacon } from "./view-beacon";
@@ -19,6 +20,7 @@ export default async function PublicReportPage({ params }: { params: Promise<{ t
     <main>
       <ReportView report={report} token={token} />
       <ViewBeacon token={token} />
+      <AutoRefresh />
     </main>
   );
 }

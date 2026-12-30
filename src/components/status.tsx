@@ -32,6 +32,7 @@ export function DecisionBadge({ decision }: { decision: Decision | null }) {
 }
 
 export const DoneBadge = () => <Badge tone="ok" icon={CheckCheck}>Выполнено</Badge>;
+export const FixedBadge = () => <Badge tone="ok" icon={CheckCheck}>Устранено</Badge>;
 
 export function InspectionBadge({ status, recommendations }: { status: InspectionStatus; recommendations: { decision: Decision | null; workItem: object | null }[] }) {
   if (status === "DRAFT") return <Badge>Черновик</Badge>;
