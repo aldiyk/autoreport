@@ -53,9 +53,9 @@ export function DecisionButtons({
                   }
                 });
               }}
-              className={cn("flex h-12 items-center justify-center gap-2 rounded-lg text-[15px] font-semibold ring-1 ring-inset disabled:cursor-default",
+              className={cn("flex h-12 items-center justify-center gap-2 rounded-xl text-[15px] font-semibold ring-1 ring-inset transition-[background-color,box-shadow,transform] active:translate-y-px disabled:cursor-default",
                 span,
-                selected ? on : value === "APPROVED" && !decision ? "bg-accent text-white ring-accent hover:bg-accent-hover" : "bg-surface text-ink ring-line-strong hover:bg-canvas",
+                selected ? on : value === "APPROVED" && !decision ? "bg-linear-to-b from-[#4d6f9f] to-accent text-white shadow-[0_10px_20px_-12px_rgb(69_102_150/0.9)] ring-accent hover:from-accent hover:to-accent-hover" : "bg-linear-to-b from-white to-[#f2f4f7] text-ink ring-line-strong hover:to-sunken",
                 !token && "opacity-60")}>
               {pending && choice === value ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <Icon className="size-4" strokeWidth={2.5} aria-hidden />}
               {label}

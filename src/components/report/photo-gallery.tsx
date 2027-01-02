@@ -14,7 +14,7 @@ export function PhotoGallery({ photos, title }: { photos: { id: string; url: str
       <div className={cn("grid gap-1.5", photos.length > 1 && "grid-cols-2")}>
         {photos.map((p, i) => (
           <button key={p.id} type="button" onClick={() => { setIndex(i); setOpen(true); dialog.current?.showModal(); }}
-            className={cn("overflow-hidden rounded-lg bg-sunken", photos.length % 2 === 1 && i === 0 && photos.length > 1 && "col-span-2")}>
+            className={cn("overflow-hidden rounded-xl bg-sunken ring-1 ring-line", photos.length % 2 === 1 && i === 0 && photos.length > 1 && "col-span-2")}>
             {/* eslint-disable-next-line @next/next/no-img-element -- доступ к фото только по токену */}
             <img src={p.url} alt={`${title}, фото ${i + 1}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
           </button>

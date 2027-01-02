@@ -96,7 +96,7 @@ export default async function EditInspectionPage({ params, searchParams }: { par
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="order-2 lg:order-1">
             <p className="mb-2 text-[13px] text-muted">Так отчёт увидит клиент на телефоне.</p>
-            <div className="mx-auto max-w-[420px] overflow-hidden rounded-[28px] border-[6px] border-ink/90 bg-canvas">
+            <div className="mx-auto max-w-[420px] overflow-hidden rounded-[32px] border-[6px] border-ink/90 bg-canvas shadow-float">
               <div className="max-h-[70dvh] overflow-y-auto" tabIndex={0} role="region" aria-label="Предпросмотр клиентского отчёта">
                 <ReportView
                   report={buildReport(inspection, organization, {
@@ -107,7 +107,7 @@ export default async function EditInspectionPage({ params, searchParams }: { par
               </div>
             </div>
           </div>
-          <Card className="order-1 p-4 sm:p-5 lg:sticky lg:top-4 lg:order-2">
+          <Card className="order-1 p-4 sm:p-5 lg:sticky lg:top-20 lg:order-2">
             <h2 className="font-semibold">Перед публикацией</h2>
             {reviewNotes(inspection).length ? (
               <ul className="mt-2 space-y-2 text-[13px]">

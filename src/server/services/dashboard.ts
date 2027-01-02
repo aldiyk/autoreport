@@ -2,10 +2,11 @@ import "server-only";
 import type { Ctx } from "../context";
 import { db } from "../db";
 import { awaitingDecision, listInclude } from "./inspections";
+import { vehicleCardInclude } from "./vehicles";
 
 export async function getDashboard(ctx: Ctx) {
   const organizationId = ctx.orgId;
-  const [vehicles, customers, inspections, awaiting, reports, latestVehicles, activity, recommendations] = await Promise.all([
+  const [vehicles, customers, inspections, awaiting, reports, latestVehicles, activity, recommendations, works, servicedVehicles] = await Promise.all([
     db.vehicle.count({ where: { organizationId } }),
     db.customer.count({ where: { organizationId } }),
     db.inspection.count({ where: { organizationId } }),
@@ -27,6 +28,13 @@ export async function getDashboard(ctx: Ctx) {
       where: { organizationId, inspection: { status: "PUBLISHED" } },
       select: { decision: true, estimatedCost: true, workItem: { select: { id: true } } },
     }),
+    db.workOrderItem.count({ where: { organizationId } }),
+    db.vehicle.findMany({
+      where: { organizationId, lastVisitAt: { not: null } },
+      orderBy: [{ lastVisitAt: "desc" }, { createdAt: "desc" }],
+      take: 4,
+      include: vehicleCardInclude,
+    }),
   ]);
 
   const bucket = () => ({ count: 0, sum: 0 });
@@ -36,5 +44,5 @@ export async function getDashboard(ctx: Ctx) {
     decisions[key].count += 1;
     decisions[key].sum += r.estimatedCost ?? 0;
   }
-  return { counts: { vehicles, customers, inspections, awaiting }, reports, latestVehicles, activity, decisions };
+  return { counts: { vehicles, customers, inspections, awaiting, works }, reports, latestVehicles, servicedVehicles, activity, decisions };
 }

@@ -12,7 +12,7 @@ const wide = "@4xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_92px_minmax(0,0.9fr)
 export function InspectionList({ rows }: { rows: InspectionListRow[] }) {
   return (
     <div className="@container">
-      <div aria-hidden className={`hidden border-b border-line px-5 py-2 text-[12px] text-faint @4xl:grid ${wide}`}>
+      <div aria-hidden className={`list-head hidden px-5 py-2 @4xl:grid ${wide}`}>
         <span>Автомобиль</span><span>Клиент</span><span>Дата</span><span>9 систем</span><span>Статус</span>
       </div>
       <ul className="divide-y divide-line">
@@ -20,7 +20,7 @@ export function InspectionList({ rows }: { rows: InspectionListRow[] }) {
           const sum = row.recommendations.reduce((s, r) => s + (r.estimatedCost ?? 0), 0);
           return (
             <li key={row.id}>
-              <Link href={`/inspections/${row.id}`} className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 px-4 py-3 hover:bg-canvas sm:px-5 ${wide}`}>
+              <Link href={`/inspections/${row.id}`} className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-canvas sm:px-5 ${wide}`}>
                 <span className="col-span-2 flex min-w-0 items-center gap-2.5 @md:col-span-1">
                   <Plate plate={row.vehicle.plate} />
                   <span className="min-w-0">

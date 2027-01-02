@@ -62,7 +62,7 @@ export function ChecksEditor({ inspectionId, initialItems }: { inspectionId: str
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[250px_minmax(0,1fr)]">
-      <div ref={chips} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:sticky lg:top-4 lg:mx-0 lg:flex-col lg:gap-0.5 lg:rounded-xl lg:border lg:border-line lg:bg-surface lg:p-2">
+      <div ref={chips} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:sticky lg:top-20 lg:mx-0 lg:flex-col lg:gap-0.5 lg:rounded-xl lg:border lg:border-line lg:bg-surface lg:p-2 lg:shadow-card">
         {systems.map((s) => (
           <button key={s.category} type="button" onClick={() => setActive(s.category)} aria-current={s.category === active}
             className={cn("flex h-10 shrink-0 items-center gap-2 rounded-md border px-3 text-left lg:h-9 lg:border-0 lg:px-2.5",
@@ -75,7 +75,7 @@ export function ChecksEditor({ inspectionId, initialItems }: { inspectionId: str
       </div>
 
       <div className="min-w-0">
-        <section className="overflow-hidden rounded-xl border border-line bg-surface">
+        <section className="panel overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5 sm:px-5">
             <h2 className="text-[15px] font-semibold">{CATEGORY_LABELS[active]}</h2>
             <button type="button" disabled={!untouched}

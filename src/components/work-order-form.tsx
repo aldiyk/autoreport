@@ -37,7 +37,7 @@ export function WorkOrderForm({
   return (
     <ActionForm action={completeWork.bind(null, vehicleId)} className="grid gap-4">
       {recommendations.length > 0 && (
-        <section className="overflow-hidden rounded-xl border border-line bg-surface">
+        <section className="panel overflow-hidden">
           <h2 className="border-b border-line px-4 py-3 font-semibold sm:px-5">Из рекомендаций</h2>
           <ul className="divide-y divide-line">
             {recommendations.map((r) => {
@@ -75,7 +75,7 @@ export function WorkOrderForm({
         </section>
       )}
 
-      <section className="rounded-xl border border-line bg-surface">
+      <section className="panel">
         <h2 className="border-b border-line px-4 py-3 font-semibold sm:px-5">Другие работы</h2>
         <div className="grid gap-4 px-4 py-4 sm:px-5">
           {extra.map((key) => (
@@ -95,7 +95,7 @@ export function WorkOrderForm({
         </div>
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-line bg-surface p-4 sm:grid-cols-2 sm:p-5">
+      <section className="panel grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
         <TextField name="performedAt" label="Дата выполнения" type="date" max={today} defaultValue={today} />
         <TextField name="mileage" label="Итоговый пробег, км" inputMode="numeric" defaultValue={mileage} />
         <TextareaField className="col-span-full" name="comment" label="Комментарий" optional />

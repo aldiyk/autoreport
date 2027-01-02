@@ -56,7 +56,7 @@ export function DefectsEditor({ inspectionId, defects, suggestions }: { inspecti
         draft?.defect?.id === d.id ? (
           <DefectForm key={draft.key} inspectionId={inspectionId} draft={draft} current={d} onClose={() => setDraft(null)} />
         ) : (
-          <article key={d.id} className="rounded-xl border border-line bg-surface p-4 sm:px-5">
+          <article key={d.id} className="panel p-4 sm:px-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
@@ -177,7 +177,7 @@ function DefectForm({ inspectionId, draft, current, onClose }: { inspectionId: s
   const label = "mb-1.5 block text-[13px] font-medium";
 
   return (
-    <form ref={form} method="post" noValidate onSubmit={submit} className="animate-rise scroll-mt-3 rounded-xl border border-accent bg-surface">
+    <form ref={form} method="post" noValidate onSubmit={submit} className="panel animate-rise scroll-mt-20 border-brand">
       <div className="flex items-center justify-between border-b border-line px-4 py-2.5 sm:px-5">
         <h2 className="font-semibold">{defect ? "Изменить неисправность" : "Новая неисправность"}</h2>
         <button type="button" onClick={onClose} className={buttonClass("ghost", "sm", "!w-9 !px-0")}><X className="size-4" aria-hidden /><span className="sr-only">Закрыть</span></button>

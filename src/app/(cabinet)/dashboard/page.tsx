@@ -1,9 +1,10 @@
-import { Activity, Car, ClipboardCheck, Plus, UserRound } from "lucide-react";
+import { Activity, Car, CheckCheck, ClipboardCheck, Clock3, Plus, UserRound, Users, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InspectionList } from "@/components/inspection-list";
 import { Plate } from "@/components/plate";
 import { Card, CardTitle, EmptyState, LinkButton, PageHeader, cn } from "@/components/ui";
+import { VehicleCard } from "@/components/vehicle-card";
 import { countOf, formatMoney, formatRelative } from "@/lib/format";
 import { requireSession } from "@/server/auth/session";
 import { getDashboard } from "@/server/services/dashboard";
@@ -27,12 +28,14 @@ const activityHref: Record<string, (id: string) => string> = {
 
 export default async function DashboardPage() {
   const session = await requireSession();
-  const { counts, reports, latestVehicles, activity, decisions } = await getDashboard(session);
+  const { counts, reports, latestVehicles, servicedVehicles, activity, decisions } = await getDashboard(session);
   const stats = [
-    { label: "Автомобили", value: counts.vehicles, href: "/vehicles" },
-    { label: "Клиенты", value: counts.customers, href: "/customers" },
-    { label: "Диагностики", value: counts.inspections, href: "/inspections" },
-    { label: "Ждут согласования", value: counts.awaiting, href: "/inspections?status=pending", alert: counts.awaiting > 0 },
+    { label: "Автомобили", value: counts.vehicles, href: "/vehicles", icon: Car, hint: "в базе" },
+    { label: "Клиенты", value: counts.customers, href: "/customers", icon: Users, hint: "в базе" },
+    { label: "Диагностики", value: counts.inspections, href: "/inspections", icon: ClipboardCheck, hint: "всего, с черновиками" },
+    { label: "Ждут согласования", value: counts.awaiting, href: "/inspections?status=pending", icon: Clock3, hint: "отчётов", alert: counts.awaiting > 0 },
+    { label: "Ждут выполнения", value: decisions.approved.count, href: "/vehicles?filter=approved", icon: Wrench, hint: "согласованных работ" },
+    { label: "Выполнено работ", value: counts.works, href: "/history", icon: CheckCheck, hint: "за всё время" },
   ];
   const total = DECISIONS.reduce((s, d) => s + decisions[d.key].count, 0);
 
@@ -40,18 +43,23 @@ export default async function DashboardPage() {
     <>
       <PageHeader
         title="Главная"
-        actions={<LinkButton href="/inspections/new" variant="primary"><Plus className="size-4" aria-hidden />Новая диагностика</LinkButton>}
+        actions={<LinkButton href="/inspections/new" variant="primary" className="md:hidden"><Plus className="size-4" aria-hidden />Новая диагностика</LinkButton>}
       />
 
-      <Card className="grid grid-cols-2 overflow-hidden lg:grid-cols-4">
-        {stats.map((s, i) => (
-          <Link key={s.label} href={s.href}
-            className={cn("px-4 py-3.5 hover:bg-canvas sm:px-5", i % 2 === 1 && "border-l border-line", i > 1 && "border-t border-line lg:border-t-0", i === 2 && "lg:border-l", s.alert && "bg-warn-soft/60 hover:bg-warn-soft")}>
-            <div className={cn("text-[13px]", s.alert ? "text-warn" : "text-muted")}>{s.label}</div>
-            <div className="num mt-0.5 text-[26px] leading-tight font-semibold tracking-[-0.02em]">{s.value}</div>
-          </Link>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        {stats.map(({ label, value, href, icon: Icon, hint, alert }) => (
+          <li key={label}>
+            <Link href={href} className={cn("panel lift flex h-full flex-col px-3.5 py-3", alert && "border-warn-dot/50 bg-warn-soft")}>
+              <span className={cn("chrome grid size-8 place-items-center rounded-lg border border-line-strong/70", alert ? "text-warn" : "text-accent")}>
+                <Icon className="size-4" strokeWidth={1.75} aria-hidden />
+              </span>
+              <span className="num mt-2.5 text-[28px] leading-none font-semibold tracking-[-0.025em]">{value}</span>
+              <span className={cn("mt-1.5 text-[13px] leading-tight font-medium", alert && "text-warn")}>{label}</span>
+              <span className={cn("text-[12px]", alert ? "text-warn" : "text-faint")}>{hint}</span>
+            </Link>
+          </li>
         ))}
-      </Card>
+      </ul>
 
       <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid min-w-0 gap-4">
@@ -61,25 +69,21 @@ export default async function DashboardPage() {
               <EmptyState icon={ClipboardCheck} title="Отчётов пока нет" text="Опубликуйте первую диагностику — она появится здесь." action={<LinkButton href="/inspections/new">Начать диагностику</LinkButton>} />
             )}
           </Card>
-          <Card className="overflow-hidden">
-            <CardTitle action={<Link href="/vehicles?sort=created" className="text-[13px] text-accent hover:underline">Все автомобили</Link>}>Недавно добавленные автомобили</CardTitle>
-            {latestVehicles.length ? (
-              <ul className="divide-y divide-line">
-                {latestVehicles.map((v) => (
-                  <li key={v.id}>
-                    <Link href={`/vehicles/${v.id}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-canvas sm:px-5">
-                      <Plate plate={v.plate} />
-                      <span className="min-w-0 flex-1 truncate font-medium">{v.make} {v.model} <span className="font-normal text-faint">{v.year}</span></span>
-                      <span className="hidden truncate text-muted sm:block">{v.customer.name}</span>
-                    </Link>
-                  </li>
-                ))}
+
+          <section aria-labelledby="serviced">
+            <div className="mb-2.5 flex items-center justify-between gap-3 px-1">
+              <h2 id="serviced" className="text-[15px] font-semibold">Последние обслуженные автомобили</h2>
+              <Link href="/vehicles" className="shrink-0 text-[13px] text-accent hover:underline">Все автомобили</Link>
+            </div>
+            {servicedVehicles.length ? (
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {servicedVehicles.map((v) => <li key={v.id}><VehicleCard vehicle={v} /></li>)}
               </ul>
-            ) : <EmptyState icon={Car} title="Автомобилей пока нет" action={<LinkButton href="/vehicles/new">Добавить автомобиль</LinkButton>} />}
-          </Card>
+            ) : <Card><EmptyState icon={Car} title="Визитов ещё не было" action={<LinkButton href="/vehicles/new">Добавить автомобиль</LinkButton>} /></Card>}
+          </section>
         </div>
 
-        <div className="grid gap-4">
+        <div className="grid min-w-0 gap-4">
           <Card>
             <CardTitle>Решения клиентов</CardTitle>
             {total ? (
@@ -132,6 +136,25 @@ export default async function DashboardPage() {
                 })}
               </ol>
             ) : <EmptyState icon={Activity} title="Пока тихо" />}
+          </Card>
+
+          <Card className="overflow-hidden">
+            <CardTitle action={<Link href="/vehicles?sort=created" className="text-[13px] text-accent hover:underline">Все</Link>}>Недавно добавленные</CardTitle>
+            {latestVehicles.length ? (
+              <ul className="divide-y divide-line">
+                {latestVehicles.map((v) => (
+                  <li key={v.id}>
+                    <Link href={`/vehicles/${v.id}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-canvas sm:px-5">
+                      <Plate plate={v.plate} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{v.make} {v.model}</span>
+                        <span className="block truncate text-[12px] text-faint">{v.customer.name}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : <EmptyState icon={Car} title="Автомобилей пока нет" />}
           </Card>
         </div>
       </div>

@@ -4,6 +4,8 @@
 
 Инструкция рассчитана на Ubuntu 24.04. Целиком на чистом сервере она не прогонялась.
 
+Если приложение развёрнуто на Vercel с базой в Neon, прочитайте раздел [Vercel + Neon](#vercel--neon).
+
 ## 1. Что поставить
 
 - Node.js 22 LTS
@@ -141,3 +143,75 @@ sudo systemctl restart autoreport
 - [ ] порты 3000 и 5432 закрыты снаружи
 - [ ] резервная копия создаётся и восстанавливается
 - [ ] настроен мониторинг свободного места (фотографии)
+
+## Vercel + Neon
+
+### Миграции сами не применяются
+
+Сборка на Vercel (`npm run build`) выполняет только `prisma generate` и `next build`. База при этом не меняется. Если новый код ждёт колонку, которой в базе ещё нет, появится ошибка `P2022`. Поэтому миграции применяйте вручную, до деплоя кода с новой схемой.
+
+### Как применить
+
+1. В Neon создайте ветку (Branches → Create branch) от production: это копия базы на случай отката.
+2. Возьмите **прямую** строку подключения (Connect → выключить Connection pooling). В имени хоста не должно быть `-pooler`. Приложению на Vercel оставьте прежнюю строку.
+3. На своём компьютере, в папке проекта (той же версии, что развёрнута), после `npm ci` выполняйте команды по одной.
+
+Windows (PowerShell):
+
+```powershell
+$env:DATABASE_URL='ПРЯМАЯ_СТРОКА_NEON'
+npx prisma migrate status
+npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script
+npm run db:migrate
+npx prisma migrate status
+Remove-Item Env:DATABASE_URL
+```
+
+Linux и macOS:
+
+```bash
+export DATABASE_URL='ПРЯМАЯ_СТРОКА_NEON'
+npx prisma migrate status
+npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script
+npm run db:migrate
+npx prisma migrate status
+unset DATABASE_URL
+```
+
+`migrate status` и `migrate diff` только читают базу. Базу меняет `npm run db:migrate` (`prisma migrate deploy`).
+
+### Что проверить перед `db:migrate`
+
+- `migrate status` показывает хост Neon без `-pooler`. Если переменная не задана, Prisma возьмёт адрес из `.env` или `localhost`.
+- `migrate diff` показывает только ожидаемые изменения. Если там есть `DROP` или что-то незнакомое, остановитесь.
+- Для обновления от 31.12.2026 ожидается одна непримененная миграция `20261231000000_work_item_restored` и один запрос:
+
+  ```sql
+  ALTER TABLE "WorkOrderItem" ADD COLUMN     "restoredSystem" BOOLEAN NOT NULL DEFAULT true;
+  ```
+
+  Уже записанные работы получат `true`, то есть «после работы всё исправно». Проверить, есть ли такие: `SELECT count(*) FROM "WorkOrderItem" WHERE "recommendationId" IS NOT NULL;`
+
+`migrate status` при непримененных миграциях завершается с кодом 1: это не сбой.
+
+### Если первую миграцию выполняли вручную (SQL Editor)
+
+Тогда в базе нет истории Prisma: `migrate status` покажет обе миграции непримененными, а `db:migrate` остановится с ошибкой `P3005`. Убедитесь, что `migrate diff` показывает только запрос выше, отметьте первую миграцию применённой и повторите:
+
+```bash
+npx prisma migrate resolve --applied 20261229000000_init
+npm run db:migrate
+```
+
+### Чего не делать
+
+- `prisma migrate reset` и `prisma db push` на production.
+- Редактировать уже применённые файлы миграций или добавлять вторую миграцию с той же колонкой (она упадёт с «column already exists»).
+
+### Ограничения Vercel
+
+- Диск функций доступен только на чтение (кроме временной `/tmp`), поэтому фото неисправностей и логотип с текущим `src/server/storage.ts` сохраняться не будут. Нужно объектное хранилище.
+- Счётчик попыток хранится в памяти процесса и при нескольких экземплярах работает неполно.
+- Персональные данные клиентов из Казахстана должны храниться в Казахстане: перед работой с реальными СТО обсудите размещение с юристом.
+- После первого применения проверьте в Neon SQL Editor `SELECT 'Ж' ILIKE 'ж';`: должно быть `true`, иначе поиск по кириллице будет зависеть от регистра.
+

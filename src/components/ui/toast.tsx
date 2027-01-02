@@ -18,10 +18,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={push}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex flex-col items-center gap-2 px-4 md:right-6 md:bottom-6 md:left-auto md:items-end md:px-0">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4 md:right-6 md:bottom-6 md:left-auto md:items-end md:px-0">
         {toasts.map((t) => (
           <div key={t.id} role={t.error ? "alert" : "status"}
-            className={cn("animate-rise flex max-w-sm items-start gap-2 rounded-lg border bg-surface px-3.5 py-2.5 shadow-lg shadow-ink/10", t.error ? "border-bad-dot" : "border-line")}>
+            className={cn("glass animate-rise flex max-w-sm items-start gap-2 rounded-xl px-3.5 py-2.5 shadow-float", t.error && "border-bad-dot")}>
             {t.error ? <CircleAlert className="mt-0.5 size-4 shrink-0 text-bad" aria-hidden /> : <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />}
             {t.text}
           </div>

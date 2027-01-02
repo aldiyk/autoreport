@@ -24,7 +24,7 @@ export function ConfirmButton({
   return (
     <>
       <button type="button" className={buttonClass(variant, size, className)} onClick={() => dialog.current?.showModal()}>{children}</button>
-      <dialog ref={dialog} className="animate-rise m-auto w-[min(400px,calc(100vw-32px))] rounded-xl border border-line bg-surface p-5 text-ink">
+      <dialog ref={dialog} className="panel m-auto w-[min(400px,calc(100vw-32px))] rounded-2xl p-5 text-ink shadow-float">
         <h2 className="text-[16px] font-semibold">{title}</h2>
         <p className="mt-1.5 text-muted">{text}</p>
         <div className="mt-5 flex justify-end gap-2">

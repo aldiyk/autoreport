@@ -12,13 +12,13 @@ export function LinkButton({
 }
 
 export function Card({ className, ...props }: ComponentProps<"section">) {
-  return <section {...props} className={cn("rounded-xl border border-line bg-surface", className)} />;
+  return <section {...props} className={cn("panel", className)} />;
 }
 
 export function CardTitle({ children, action, className }: { children: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cn("flex min-h-12 items-center justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5", className)}>
-      <h2 className="text-[14px] font-semibold">{children}</h2>
+      <h2 className="text-[14px] font-semibold tracking-[-0.005em]">{children}</h2>
       {action}
     </div>
   );
@@ -52,7 +52,9 @@ export function PageHeader({
 export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-10 text-center">
-      <Icon className="size-7 text-faint" strokeWidth={1.5} aria-hidden />
+      <span className="chrome grid size-12 place-items-center rounded-full border border-line-strong/70 shadow-card">
+        <Icon className="size-5.5 text-muted" strokeWidth={1.6} aria-hidden />
+      </span>
       <p className="mt-3 font-medium">{title}</p>
       {text && <p className="mt-1 max-w-sm text-[13px] text-muted">{text}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -71,7 +73,7 @@ export type Tone = keyof typeof tones;
 
 export function Badge({ tone = "neutral", icon: Icon, children }: { tone?: Tone; icon?: LucideIcon; children: ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[12px] leading-4 font-medium whitespace-nowrap", tones[tone])}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] leading-4 font-medium whitespace-nowrap ring-1 ring-current/12 ring-inset", tones[tone])}>
       {Icon && <Icon className="size-3" strokeWidth={2.25} aria-hidden />}
       {children}
     </span>
@@ -102,5 +104,15 @@ export function Detail({ label, children }: { label: string; children: ReactNode
       <dt className="shrink-0 text-muted">{label}</dt>
       <dd className="min-w-0 text-right font-medium break-words">{children}</dd>
     </div>
+  );
+}
+
+/** Инициалы в «хромированном» круге — для клиентов и профиля. */
+export function Avatar({ name, className }: { name: string; className?: string }) {
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word.charAt(0).toUpperCase()).join("");
+  return (
+    <span aria-hidden className={cn("chrome grid size-9 shrink-0 place-items-center rounded-full border border-line-strong text-[12px] font-semibold text-muted", className)}>
+      {initials}
+    </span>
   );
 }

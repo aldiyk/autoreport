@@ -47,7 +47,7 @@ function RecommendationList({ items }: { items: Rec[] }) {
 }
 
 function GroupTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="border-y border-line bg-canvas px-4 py-1.5 text-[12px] font-medium text-muted first:border-t-0 sm:px-5">{children}</h3>;
+  return <h3 className="list-head border-t border-line px-4 py-1.5 first:border-t-0 sm:px-5">{children}</h3>;
 }
 
 function WorkOrderList({ orders }: { orders: CardData["workOrders"] }) {
@@ -215,11 +215,11 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
             </Link>
           )}
           <Card className="overflow-hidden">
-            <nav aria-label="Разделы карточки" className="flex gap-1 overflow-x-auto border-b border-line px-2 sm:px-3">
+            <nav aria-label="Разделы карточки" className="flex gap-1 overflow-x-auto border-b border-line bg-[#f7f8fa] p-1.5 md:flex-wrap">
               {(Object.keys(TABS) as Tab[]).map((key) => (
                 <Link key={key} href={`/vehicles/${id}?tab=${key}`} scroll={false} replace aria-current={tab === key ? "page" : undefined}
-                  className={cn("-mb-px flex h-11 shrink-0 items-center gap-1.5 border-b-2 px-2 text-[13px]",
-                    tab === key ? "border-accent font-semibold" : "border-transparent text-muted hover:text-ink")}>
+                  className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] transition-colors",
+                    tab === key ? "bg-surface font-semibold shadow-[0_0_0_1px_var(--color-line),0_4px_10px_-8px_rgb(24_33_47/0.5)]" : "text-muted hover:bg-white/70 hover:text-ink")}>
                   {TABS[key]}<span className="num text-faint">{counts[key]}</span>
                 </Link>
               ))}

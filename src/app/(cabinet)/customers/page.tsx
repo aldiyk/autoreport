@@ -2,7 +2,7 @@ import { Plus, SearchX, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SearchInput } from "@/components/filters";
-import { Card, EmptyState, LinkButton, PageHeader, Pagination } from "@/components/ui";
+import { Avatar, Card, EmptyState, LinkButton, PageHeader, Pagination } from "@/components/ui";
 import { countOf, formatDate, formatPhone } from "@/lib/format";
 import { requireSession } from "@/server/auth/session";
 import { listCustomers } from "@/server/services/customers";
@@ -22,16 +22,16 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
       <Card className="overflow-hidden">
         {result.rows.length ? (
           <>
-            <div aria-hidden className={`hidden border-b border-line px-5 py-2 text-[12px] text-faint ${columns}`}>
-              <span>Имя</span><span>Телефон</span><span>Автомобили</span><span>Последний визит</span>
+            <div aria-hidden className={`list-head hidden px-5 py-2 ${columns}`}>
+              <span className="pl-12">Имя</span><span>Телефон</span><span>Автомобили</span><span>Последний визит</span>
             </div>
             <ul className="divide-y divide-line">
               {result.rows.map((c) => (
                 <li key={c.id}>
-                  <Link href={`/customers/${c.id}`} className={`block px-4 py-3 hover:bg-canvas sm:px-5 ${columns}`}>
-                    <span className="block truncate font-medium">{c.name}</span>
-                    <span className="num block text-muted">{formatPhone(c.phone)}</span>
-                    <span className="num mt-1 inline-block text-[12px] text-faint sm:mt-0 sm:block sm:text-[14px] sm:text-muted">{countOf(c.vehicleCount, ["автомобиль", "автомобиля", "автомобилей"])}</span>
+                  <Link href={`/customers/${c.id}`} className={`block px-4 py-3 transition-colors hover:bg-canvas sm:px-5 ${columns}`}>
+                    <span className="flex min-w-0 items-center gap-3"><Avatar name={c.name} /><span className="truncate font-medium">{c.name}</span></span>
+                    <span className="num mt-1 block pl-12 text-muted sm:mt-0 sm:pl-0">{formatPhone(c.phone)}</span>
+                    <span className="num mt-1 ml-12 inline-block text-[12px] text-faint sm:mt-0 sm:ml-0 sm:block sm:text-[14px] sm:text-muted">{countOf(c.vehicleCount, ["автомобиль", "автомобиля", "автомобилей"])}</span>
                     <span className="num ml-3 text-[12px] text-faint sm:ml-0 sm:text-[14px] sm:text-muted">
                       {c.lastVisitAt ? <><span className="sm:hidden">визит: </span>{formatDate(c.lastVisitAt)}</> : <><span className="sm:hidden">визитов </span>не было</>}
                     </span>

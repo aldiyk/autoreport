@@ -41,7 +41,9 @@ describe("данные одной СТО недоступны другой", () 
     expect((await inspections.listInspections(b, {})).total).toBe(0);
     expect((await workorders.listWorkOrders(b, {})).total).toBe(0);
     expect(await workorders.openRecommendations(b, ids.vehicle)).toHaveLength(0);
-    expect((await dashboard.getDashboard(b)).counts).toEqual({ vehicles: 0, customers: 0, inspections: 0, awaiting: 0 });
+    const board = await dashboard.getDashboard(b);
+    expect(board.counts).toEqual({ vehicles: 0, customers: 0, inspections: 0, awaiting: 0, works: 0 });
+    expect(board.servicedVehicles).toHaveLength(0);
   });
 
   it("изменение", async () => {

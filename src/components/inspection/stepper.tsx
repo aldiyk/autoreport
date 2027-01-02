@@ -23,7 +23,7 @@ export function Stepper({ current, inspectionId }: { current: StepKey; inspectio
           <span className="num text-faint">Шаг {index + 1} из {STEPS.length}</span>
         </div>
         <div className="mt-1.5 flex gap-1">
-          {STEPS.map((s, i) => <span key={s.key} className={cn("h-1 flex-1 rounded-full", i <= index ? "bg-accent" : "bg-line")} />)}
+          {STEPS.map((s, i) => <span key={s.key} className={cn("h-1 flex-1 rounded-full", i <= index ? "bg-accent" : "bg-line-strong/60")} />)}
         </div>
       </div>
       <ol className="hidden items-center gap-2 md:flex">
@@ -32,7 +32,7 @@ export function Stepper({ current, inspectionId }: { current: StepKey; inspectio
           const content = (
             <>
               <span className={cn("num grid size-5 shrink-0 place-items-center rounded-full border text-[11px] font-semibold",
-                i < index ? "border-accent bg-accent text-white" : i === index ? "border-accent text-accent" : "border-line-strong text-faint")}>
+                i < index ? "border-accent bg-accent text-white" : i === index ? "border-accent bg-surface text-accent ring-4 ring-brand/20" : "border-line-strong bg-surface text-faint")}>
                 {i < index ? <Check className="size-3" strokeWidth={3} aria-hidden /> : i + 1}
               </span>
               <span className={cn("text-[13px] whitespace-nowrap", i === index ? "font-semibold" : "sr-only text-muted xl:not-sr-only")}>{step.label}</span>

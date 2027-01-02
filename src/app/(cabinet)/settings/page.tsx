@@ -20,7 +20,7 @@ export default async function SettingsPage() {
   return (
     <div className="max-w-3xl">
       <PageHeader title="Настройки автосервиса" description={owner ? "Эти данные клиент видит в отчёте." : "Менять настройки может только владелец."} />
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <Card>
           <CardTitle>Логотип</CardTitle>
           <div className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
@@ -47,7 +47,7 @@ export default async function SettingsPage() {
           </div>
         </Card>
 
-        <ActionForm action={saveSettings} className="grid gap-4">
+        <ActionForm action={saveSettings} className="grid grid-cols-1 gap-4">
           <fieldset disabled={!owner} className="contents">
             <Card>
               <CardTitle>Об автосервисе</CardTitle>

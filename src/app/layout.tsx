@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Цифровые диагностические отчёты для автосервисов",
   robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f5f6f8" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Все страницы рендерятся на запрос: nonce для CSP у каждого ответа свой

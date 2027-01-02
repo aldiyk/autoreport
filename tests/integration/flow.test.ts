@@ -6,6 +6,7 @@ import * as files from "@/server/services/files";
 import * as publicReport from "@/server/services/public-report";
 import * as workorders from "@/server/services/workorders";
 import * as organization from "@/server/services/organization";
+import { getDashboard } from "@/server/services/dashboard";
 import { getVehicle } from "@/server/services/vehicles";
 import { defect, makeDraft, makeOrg, photo } from "../helpers";
 
@@ -71,6 +72,14 @@ describe("основной сценарий", () => {
     await expect(publicReport.submitDecision(token, recId, "DECLINED", null)).rejects.toThrow("уже выполнена");
     await expect(workorders.createWorkOrder(ctx, vehicle.id, work(recId))).rejects.toThrow("уже отмечена");
     expect((await publicReport.getPublicReport(token))!.defects[0]!.recommendation.performedAt).toBeInstanceOf(Date);
+
+    // Счётчики дашборда: свои работы видны, чужие — нет
+    const board = await getDashboard(ctx);
+    expect(board.counts.works).toBe(1);
+    expect(board.servicedVehicles.map((v) => v.id)).toEqual([vehicle.id]);
+    const other = await getDashboard(await makeOrg());
+    expect(other.counts.works).toBe(0);
+    expect(other.servicedVehicles).toHaveLength(0);
   });
 
   it("после подтверждённой работы система исправна, а запись осмотра не меняется", async () => {

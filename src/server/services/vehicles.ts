@@ -62,6 +62,16 @@ function searchWhere(q: string): Prisma.VehicleWhereInput {
   };
 }
 
+/** Что нужно карточке автомобиля: владелец и невыполненные рекомендации опубликованных отчётов. */
+export const vehicleCardInclude = {
+  customer: { select: { id: true, name: true } },
+  inspections: {
+    where: { status: "PUBLISHED" },
+    select: { recommendations: { where: { workItem: null }, select: { decision: true } } },
+  },
+} satisfies Prisma.VehicleInclude;
+export type VehicleCardRow = Prisma.VehicleGetPayload<{ include: typeof vehicleCardInclude }>;
+
 export async function listVehicles(
   ctx: Ctx,
   query: { q?: string; make?: string; filter?: string; sort?: string; page?: number; pageSize?: number },
@@ -84,7 +94,7 @@ export async function listVehicles(
     orderBy: [...ORDER[sort], { id: "asc" }],
     skip: (page - 1) * size,
     take: size,
-    include: { customer: { select: { id: true, name: true } } },
+    include: vehicleCardInclude,
   });
   return { rows, total, pages, page, sort };
 }
