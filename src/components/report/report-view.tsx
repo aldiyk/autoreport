@@ -62,6 +62,7 @@ export function ReportView({ report, token }: { report: ReportData; token?: stri
   const recommendations = defects.map((d) => d.recommendation);
   const open = recommendations.filter((r) => !r.performedAt);
   const undecided = open.filter((r) => !r.decision);
+  const hasContacts = [shop.phone, shop.whatsapp, shop.address, shop.workingHours, shop.email, shop.website].some(Boolean);
   const sum = (list: typeof recommendations) => list.reduce((s, r) => s + (r.cost ?? 0), 0);
   const approvedSum = sum(recommendations.filter((r) => r.decision === "APPROVED"));
   const totalSum = sum(recommendations);
@@ -224,24 +225,30 @@ export function ReportView({ report, token }: { report: ReportData; token?: stri
           </Section>
         )}
 
-        <Section title="Связаться с сервисом">
-          <div className="panel p-4">
-            {(shop.phone || shop.whatsapp) && (
-              <div className="mb-3 flex flex-wrap gap-2">
-                {shop.phone && <a href={`tel:${shop.phone}`} className={buttonClass("secondary", "lg", "flex-1")}><Phone className="size-4" aria-hidden />Позвонить</a>}
-                {shop.whatsapp && <a href={`https://wa.me/${shop.whatsapp.slice(1)}`} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "lg", "flex-1")}><MessageCircle className="size-4 text-ok-dot" aria-hidden />WhatsApp</a>}
+        <div>
+          {hasContacts && (
+            <Section title="Связаться с сервисом">
+              <div className="panel p-4">
+                {(shop.phone || shop.whatsapp) && (
+                  <div className="mb-3 flex flex-wrap gap-2">
+                    {shop.phone && <a href={`tel:${shop.phone}`} className={buttonClass("secondary", "lg", "flex-1")}><Phone className="size-4" aria-hidden />Позвонить</a>}
+                    {shop.whatsapp && <a href={`https://wa.me/${shop.whatsapp.slice(1)}`} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "lg", "flex-1")}><MessageCircle className="size-4 text-ok-dot" aria-hidden />WhatsApp</a>}
+                  </div>
+                )}
+                <ul className="space-y-1.5 text-[14px] text-muted">
+                  {shop.phone && <li className="num flex gap-2"><Phone className="mt-1 size-3.5 shrink-0" aria-hidden />{formatPhone(shop.phone)}</li>}
+                  {shop.address && <li className="flex gap-2"><MapPin className="mt-1 size-3.5 shrink-0" aria-hidden />{shop.address}</li>}
+                  {shop.workingHours && <li className="flex gap-2"><Clock className="mt-1 size-3.5 shrink-0" aria-hidden />{shop.workingHours}</li>}
+                  {(shop.email || shop.website) && <li className="pl-5.5 break-words">{[shop.email, shop.website].filter(Boolean).join(", ")}</li>}
+                </ul>
               </div>
-            )}
-            <ul className="space-y-1.5 text-[14px] text-muted">
-              {shop.phone && <li className="num flex gap-2"><Phone className="mt-1 size-3.5 shrink-0" aria-hidden />{formatPhone(shop.phone)}</li>}
-              {shop.address && <li className="flex gap-2"><MapPin className="mt-1 size-3.5 shrink-0" aria-hidden />{shop.address}</li>}
-              {shop.workingHours && <li className="flex gap-2"><Clock className="mt-1 size-3.5 shrink-0" aria-hidden />{shop.workingHours}</li>}
-              {(shop.email || shop.website) && <li className="pl-5.5 break-words">{[shop.email, shop.website].filter(Boolean).join(", ")}</li>}
-            </ul>
+            </Section>
+          )}
+          <div className="px-4">
+            {shop.note && <p className="mt-2 text-[13px] text-faint">{shop.note}</p>}
+            <p className="mt-4 text-center text-[12px] text-faint">Заключения в отчёте сделаны специалистом автосервиса. Отчёт подготовлен в AutoReport.</p>
           </div>
-          {shop.note && <p className="mt-2 text-[13px] text-faint">{shop.note}</p>}
-          <p className="mt-4 text-center text-[12px] text-faint">Заключения в отчёте сделаны специалистом автосервиса. Отчёт подготовлен в AutoReport.</p>
-        </Section>
+        </div>
       </div>
 
       {token && open.length > 0 && (
